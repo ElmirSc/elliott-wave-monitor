@@ -1,0 +1,60 @@
+# Wird von tools/deploy_pages.sh nach .github/workflows/notify.yml im Pages-Repo kopiert.
+name: Signal-Check und Push
+
+on:
+  schedule:
+    - cron: "15 6 * * *"   # täglich 06:15 UTC (07:15 bzw. 08:15 deutscher Zeit)
+    - cron: "10 0 * * 1"   # Montag 00:10 UTC, direkt nach dem Wochenschluss
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Testnachricht mit aktuellem Stand senden"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency: notify
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Abhängigkeiten
+        run: npm install --prefix push --no-audit --no-fund
+
+      - name: Letzten Stand laden
+        run: |
+          git fetch --depth=1 origin push-state 2>/dev/null && git show FETCH_HEAD:state.json > "$RUNNER_TEMP/state.json" || echo '{}' > "$RUNNER_TEMP/state.json"
+          cat "$RUNNER_TEMP/state.json"
+
+      - name: Signale prüfen und Nachricht senden
+        env:
+          STATE_FILE: ${{ runner.temp }}/state.json
+          PUSH_SUBSCRIPTIONS: ${{ secrets.PUSH_SUBSCRIPTIONS }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          APP_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          TEST: ${{ inputs.test }}
+        run: node push/notify.mjs
+
+      # Stand in eigenem Branch sichern (hält das Repo zugleich aktiv, sonst pausiert GitHub den Zeitplan nach 60 Tagen)
+      - name: Stand speichern
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd "$RUNNER_TEMP"
+          rm -rf st && mkdir st && cp state.json st/ && cd st
+          git init -q -b push-state
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" add state.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Stand $(date -u +%F)"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" push-state
