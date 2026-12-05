@@ -5,8 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d0e18" media="(prefers-color-scheme: dark)">
+<!-- Als App vom Home-Bildschirm: Inhalt läuft unter die Statusleiste, Abstand regelt env(safe-area-inset-top) -->
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EW Monitor">
 <title>Elliott-Wave Monitor</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Spectral:wght@500;600&display=swap" rel="stylesheet">
@@ -21,19 +29,32 @@
 </head>
 <body>
 <header class="top">
-  <div class="top-row">
-    <div>
-      <h1>Elliott-Wave Monitor</h1>
+  <div class="bar">
+    <img class="logo" src="icons/icon.svg" alt="" width="34" height="34">
+    <div class="ttl">
+      <h1>EW Monitor</h1>
       <p class="sub" id="stamp">Lade Wochenkerzen von Binance …</p>
     </div>
-    <button id="refresh" class="btn" type="button" aria-label="Neu laden">Aktualisieren</button>
+    <button id="refresh" class="icon-btn" type="button" aria-label="Aktualisieren" title="Aktualisieren">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
   </div>
-  <nav class="coins" id="coins" aria-label="Coins"></nav>
+  <nav class="coins" id="coins" role="tablist" aria-label="Coins"></nav>
 </header>
 
 <main id="main">
   <section class="band" id="detail" aria-live="polite">
     <div class="skeleton">Analyse läuft …</div>
+  </section>
+
+  <section class="band push" id="push">
+    <h2>Benachrichtigungen</h2>
+    <p id="push-text">Lade …</p>
+    <div class="push-actions">
+      <button id="push-btn" class="btn" type="button" hidden>Benachrichtigungen aktivieren</button>
+      <button id="push-copy" class="btn ghost" type="button" hidden>Code kopieren</button>
+    </div>
+    <textarea id="push-code" class="code" readonly hidden aria-label="Push-Code"></textarea>
   </section>
 </main>
 

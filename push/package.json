@@ -1,0 +1,9 @@
+{
+  "name": "ew-monitor-push",
+  "private": true,
+  "type": "module",
+  "description": "Web-Push-Versand für den Elliott-Wave Monitor (läuft als GitHub-Action)",
+  "dependencies": {
+    "web-push": "3.6.7"
+  }
+}
