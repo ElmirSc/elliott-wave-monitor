@@ -1,0 +1,21 @@
+{
+ "SOL/USDT": {
+  "status": "SETUP – BESTÄTIGUNG ABWARTEN",
+  "level": "setup",
+  "price": 57.21,
+  "trigger": 98.14
+ },
+ "BTC/USDT": {
+  "status": "BEOBACHTEN",
+  "level": "watch",
+  "price": 46855.01,
+  "trigger": 81196.01
+ },
+ "ETH/USDT": {
+  "status": "KEIN SETUP",
+  "level": "none",
+  "price": 1445.87,
+  "trigger": 2450
+ },
+ "_at": "2026-12-11T23:21:47.933Z"
+}
